@@ -2,7 +2,7 @@
 
 6510 assembly language model and agent experiments for Commodore 64, with a Rust host toolkit.
 
-**Status: native keyboard prototype.** The letter desk runs in a CPU replay. No model, SID, VICE timing or hardware pass is claimed. This is independent homebrew, not affiliated with or endorsed by the hardware makers. Platform names describe compatibility.
+**Status: native keyboard prototype and signed arithmetic bench.** The letter desk runs in a CPU replay. No model, SID, VICE timing or hardware pass is claimed. This is independent homebrew, not affiliated with or endorsed by the hardware makers. Platform names describe compatibility.
 
 ## Try the Late Line letter desk
 
@@ -14,6 +14,8 @@ cargo fetch --locked
 mkdir -p target
 ca65 -o target/show.o asm/show.s
 ld65 -C asm/show.cfg -o target/show.prg -m target/show.map target/show.o
+ca65 -o target/dot.o asm/dot.s
+ld65 -C asm/dot.cfg -o target/dot.bin target/dot.o
 cargo fmt --check
 cargo clippy --all-targets --frozen -- -D warnings
 cargo test --frozen
@@ -34,7 +36,25 @@ With ca65/ld65 V2.19 and Rust 1.99.1 the PRG was 470 bytes including the load ad
 
 The Rust reference uses std. Tests add mos6502 0.10.1 (BSD-3-Clause, default features) with bitflags 2.13.2 and log 0.4.35 (MIT or Apache-2.0). This portable CPU runner checks assembled bytes where a std-only reference would miss machine-code regressions. Fetch locked crates once. No test dependencies enter the PRG.
 
-Next for [issue 1](https://github.com/pueo-labs/tokens4c64/issues/1) are a normal-speed PAL disk replay, keyboard and raster measurements under SID load, then integer kernel comparisons. This first desk previews the typed text itself. It has no generated reply or callback retrieval. Keep PRGs and ROMs out of releases.
+Next for [issue 1](https://github.com/pueo-labs/tokens4c64/issues/1) are a normal-speed PAL disk replay, keyboard and raster measurements under SID load, then packed rows and a first checkpoint token. This first desk previews the typed text itself. It has no generated reply or callback retrieval. Keep PRGs and ROMs out of releases.
+
+### Check one signed row
+
+Run `cargo test --frozen --test dot -- --nocapture` after building. This is an isolated arithmetic check in the style of the [NES row bounds](https://github.com/pueo-labs/tokens4nes/blob/2ddbc02/docs/math.md) and the [SNES integer reference](https://github.com/pueo-labs/tokens4snes/blob/05fc717/docs/math.md). The [6510 routine](asm/dot.s) uses shifts and additions for the seven low bits, then subtracts the sign bit contribution. It uses no multiplier, zero page, tables or additional chips.
+
+| Address | Purpose |
+| --- | --- |
+| $2000 | 152 bytes of code in one reserved page. The test calls it with JSR. |
+| $2100 and $2200 | Two rows of up to 192 signed bytes each |
+| $2300 | Unsigned count. Zero produces zero. Counts over 192 return zero with carry set. |
+| $2301 through $2303 | Little-endian signed 24-bit sum. A valid row returns carry clear. |
+| $2304 through $2308 | Five bytes of scratch |
+
+The routine clobbers A, X, Y and flags, clears decimal mode and uses only the two return-address bytes on the stack. The input range includes -128. Each product fits a signed 16-bit word. Even 192 copies of -128 times -128 sum to 3,145,728, below the signed 24-bit limit of 8,388,607.
+
+The Rust tests compare every one-byte pair (65,536 cases), all 256 count bytes, mixed rows and repeated extremes. The harness rejects reads past either row and writes outside the return address and eight output or scratch bytes. Changing one weight must disagree with the original reference. These are synthetic inputs. The separate raw bench image is never linked into the desk PRG.
+
+For this build, the NMOS CPU runner reports 319 to 520 cycles for one pair including JSR and RTS. A 192-pair zero row took 53,417 simulated cycles, and a row of -1 times -1 took 91,817. The runner counts CPU cycles without VIC-II bus contention or interrupts. They establish neither PAL timing nor an inference rate. Packed weights, scaling, a checkpoint token and a VICE replay are still open.
 
 ### Would one suggested ending help?
 
