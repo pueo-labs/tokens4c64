@@ -36,6 +36,23 @@ The Rust reference uses std. Tests add mos6502 0.10.1 (BSD-3-Clause, default fea
 
 Next for [issue 1](https://github.com/pueo-labs/tokens4c64/issues/1) are a normal-speed PAL disk replay, keyboard and raster measurements under SID load, then integer kernel comparisons. This first desk previews the typed text itself. It has no generated reply or callback retrieval. Keep PRGs and ROMs out of releases.
 
+### Would one suggested ending help?
+
+The [entry experiment](tests/letters/typing.rs) follows the [SNES Quill comparison](https://github.com/pueo-labs/tokens4snes/blob/05fc717/tools/tokens4snes-cli/src/quill.rs) with a physical keyboard and a 32-column limit. Run `cargo test --frozen compare_entry -- --nocapture` after the build. F5 is simulated on the host only. The current desk keeps ordinary typing.
+
+The [two sets of 40 original letters](tests/letters) were frozen before selecting the vocabulary. All 58 distinct development words of five letters or more would take 430 bytes with one terminator each, excluding lookup code. Among the held-out letters, 31 use only words found in development, including short words that get no hint. Both policies start at two typed letters and refuse to truncate. Shortest chooses the shortest match, breaking ties alphabetically. Unique requires exactly one match and at least three letters left.
+
+| Held-out group | Policy | Plain keys | Accept every useful offer | Ignore alternate offers |
+| --- | --- | ---: | ---: | ---: |
+| Known vocabulary | Shortest | 662 | 440 | 549 or 553 |
+| Known vocabulary | Unique | 662 | 471 | 570 or 563 |
+| All letters | Shortest | 859 | 626 | 742 or 743 |
+| All letters | Unique | 859 | 660 | 761 or 758 |
+
+The replay counts one key per character, Delete (written as ~ in fixtures), F5, Return and F1. It recognizes the earliest exact profitable ending once per word and ignores either every even or every odd opportunity across the group. It never accepts a wrong ending. In the 40-letter group, Shortest offers 75 useful completions but also 60 mismatched and eight one-key endings. Unique offers 61 useful completions, 24 mismatches and zero one-key endings. Both preserve the two scripted corrections. Every expanded simulation matches the original key sequence and the native replay separately checks all 80 ordinary letters through F1.
+
+Even with perfect rejection, the best conservative result on known letters saved 17.1% of keys. That misses the [20% trial target](https://github.com/pueo-labs/tokens4c64/issues/7). Keep hints off the 6510 for now. The study measures key counts only. A new policy needs fresh letters before a timed, paired VICE trial.
+
 ## Why this machine
 
 Make a one-screen program you might actually load again just to hear what the station does tonight. Let SID and the character display do the work; one good line is worth more than a slow paragraph.
