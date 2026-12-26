@@ -31,3 +31,16 @@ impl Desk {
         [&self.draft, &self.preview, &self.on_air]
     }
 }
+
+/// Unscaled, signed reference for the standalone 6510 row bench.
+pub fn dot(left: &[i8], right: &[i8]) -> Option<i32> {
+    if left.len() != right.len() || left.len() > 192 {
+        return None;
+    }
+    Some(
+        left.iter()
+            .zip(right)
+            .map(|(&a, &b)| i32::from(a) * i32::from(b))
+            .sum(),
+    )
+}

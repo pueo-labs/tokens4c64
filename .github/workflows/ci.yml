@@ -20,7 +20,9 @@ jobs:
           mkdir -p target
           ca65 -o target/show.o asm/show.s
           ld65 -C asm/show.cfg -o target/show.prg -m target/show.map target/show.o
-          sha256sum target/show.prg
+          ca65 -o target/dot.o asm/dot.s
+          ld65 -C asm/dot.cfg -o target/dot.bin target/dot.o
+          sha256sum target/show.prg target/dot.bin
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --frozen -- -D warnings
       - run: cargo test --frozen
