@@ -65,3 +65,6 @@ fn all_petscii_bytes_and_empty_delete() {
         .collect();
     replay(&keys);
 }
+
+#[path = "letters/typing.rs"]
+mod typing;
