@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cc65
+          ca65 --version
+          rustc --version
+          cargo fetch --locked
+      - run: |
+          mkdir -p target
+          ca65 -o target/show.o asm/show.s
+          ld65 -C asm/show.cfg -o target/show.prg -m target/show.map target/show.o
+          sha256sum target/show.prg
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --frozen -- -D warnings
+      - run: cargo test --frozen

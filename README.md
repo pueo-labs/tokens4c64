@@ -2,7 +2,39 @@
 
 6510 assembly language model and agent experiments for Commodore 64, with a Rust host toolkit.
 
-**Status: design seed.** No executable, model, benchmark, or physical hardware pass is claimed. This is independent homebrew, not affiliated with or endorsed by the hardware makers. Platform names describe compatibility.
+**Status: native keyboard prototype.** The letter desk runs in a CPU replay. No model, SID, VICE timing or hardware pass is claimed. This is independent homebrew, not affiliated with or endorsed by the hardware makers. Platform names describe compatibility.
+
+## Try the Late Line letter desk
+
+Use ca65 and ld65 from cc65, plus Rust with rustfmt and Clippy. From the checkout in a POSIX shell run
+
+~~~sh
+cargo fetch --locked
+# Offline from here
+mkdir -p target
+ca65 -o target/show.o asm/show.s
+ld65 -C asm/show.cfg -o target/show.prg -m target/show.map target/show.o
+cargo fmt --check
+cargo clippy --all-targets --frozen -- -D warnings
+cargo test --frozen
+~~~
+
+For a manual check use a stock PAL C64 profile in VICE x64sc with your own system ROMs. Autostart target/show.prg with the default uppercase character set. The BASIC line runs SYS 2061. Use the emulated keyboard.
+
+1. Type HELLO, press Return to preview, then F1 to air the letter. On air is a local screen row only.
+2. Type RAIN, press Return, add a question mark and press F1. HELLO stays on air. Editing invalidates the preview.
+3. Delete the question mark. Return previews RAIN again. Press F3 then F1. The draft and preview should be blank and HELLO should remain.
+4. Try a 33rd character. The editor holds 32 [PETSCII](https://sta.c64.org/cbm64petkey.html) bytes in the range 32 through 90. Change the station banner in asm/show.s and rebuild to customize the desk.
+
+### Machine and test scope
+
+The PRG uses the normal BASIC/KERNAL mapping with the system keyboard IRQ and [GETIN at $FFE4](https://www.c64-wiki.com/wiki/GETIN). The KERNAL owns zero page, keyboard buffer and IRQ work. Leave $0100 through $01FF for the shared stack. The screen at $0400 through $07E7 holds the three rows, with color RAM at $D800. A direct screen write avoids executing control bytes. There is no filesystem, network, persistent history or model output path. No bank switching, cartridge, REU, custom IRQ or audio yet.
+
+With ca65/ld65 V2.19 and Rust 1.99.1 the PRG was 470 bytes including the load address. The 468 loaded bytes start at $0801 and end at $09D4. Check target/show.map after edits. Remaining space is unmeasured for inference. The CPU replay loads the PRG, checks the BASIC stub and executes NMOS 6502 instructions with a synthetic GETIN return, comparing each screen row and its boundaries against the Rust reference. It does not exercise the real keyboard IRQ, disk loader, VIC-II or SID.
+
+The Rust reference uses std. Tests add mos6502 0.10.1 (BSD-3-Clause, default features) with bitflags 2.13.2 and log 0.4.35 (MIT or Apache-2.0). This portable CPU runner checks assembled bytes where a std-only reference would miss machine-code regressions. Fetch locked crates once. No test dependencies enter the PRG.
+
+Next for [issue 1](https://github.com/pueo-labs/tokens4c64/issues/1) are a normal-speed PAL disk replay, keyboard and raster measurements under SID load, then integer kernel comparisons. This first desk previews the typed text itself. It has no generated reply or callback retrieval. Keep PRGs and ROMs out of releases.
 
 ## Why this machine
 
@@ -21,7 +53,7 @@ Make a one-screen program you might actually load again just to hear what the st
 - Keep builds reproducible offline after explicit asset/tool acquisition. Record tool versions on receipts; test newer supported versions before adopting them. No proprietary firmware, commercial games, or borrowed art/audio in the repository. Audit weights, boot/header requirements, branding and assets before any public binary release.
 - Keep separate receipts for host math, target math, visible gameplay, and physical hardware. Show measured input latency, memory and inference timing beside the exact build used. A synthetic kernel fixture is not a completed model, and an emulator pass is not a hardware pass.
 
-## This platform’s Rust tools
+## Planned Rust tools
 
 Rust makes and inspects PRG/disk payloads, packs model data, and replays keyboard/joystick input with VICE. Verify memory map and IRQ/raster behavior instead of treating all nominal RAM as available. Evaluate a current 6502-family assembler with 6510 support.
 
