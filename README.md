@@ -73,6 +73,58 @@ The replay counts one key per character, Delete (written as ~ in fixtures), F5, 
 
 Even with perfect rejection, the best conservative result on known letters saved 17.1% of keys. That misses the [20% trial target](https://github.com/pueo-labs/tokens4c64/issues/7). Keep hints off the 6510 for now. The study measures key counts only. A new policy needs fresh letters before a timed, paired VICE trial.
 
+### Follow-up with fresh letters and stale F5 probes
+
+Keep ordinary entry. A [host-only trial](tests/letters/completion.rs) saved 36 of
+407 physical keys (8.8%) on 20 unseen letters in the conservative replay.
+That falls short of the [20% target](https://github.com/pueo-labs/tokens4c64/issues/7).
+The 6510 program still ignores F5. No hint row, dictionary or new state is
+included in the PRG.
+
+After the assembly steps above, replay the experiment with
+
+~~~sh
+cargo test --frozen --test replay completion -- --nocapture --test-threads=1
+~~~
+
+This reuses the original offer function but changes the dictionary cutoff,
+includes extra saturation controls and checks stale presses against the
+host desk after edits. The two trials have different vocabulary criteria.
+The [80 original inputs](tests/letters/replication.txt) were fixed before the dictionary.
+The first 30 development lines supply every distinct alphabetic word of at
+least four letters. The next ten are stress cases. Lines 41 to 70 are unseen
+ordinary letters. A line is known if all words of four or more letters are
+in the dictionary. The final ten test names, unfamiliar prefixes, punctuation
+and the right edge. The 52 words require 323 bytes with a terminator per
+word and one final terminator. This is a table estimate, not a working RAM
+or cycle measurement.
+
+| Held-out letters | No hint | Shortest best | Shortest alternate | Unique best | Unique alternate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Known (20) | 407 | 327 | 371 | 353 | 382 |
+| Other (10) | 222 | 188 | 205 | 195 | 209 |
+| Stress (10) | 198 | 197 | 198 | 198 | 198 |
+
+After two letters, shortest chooses the shortest match with alphabetical
+ties. Unique requires one match and at least three remaining letters.
+Acceptance costs one key. Best takes every exact suffix that saves keys.
+Alternate ignores the first such word and every other one in each group,
+including later offers for that word. A simulated user knows the intended
+text. Neither policy can append a partial suffix. The totals include Return
+and F1, plus a wrong X and Delete before character three every fifth line.
+
+On the known set, shortest alternate used 344 typed keys including Return
+and F1, 22 accepts and five Deletes for five planted corrections. It showed
+24 one-letter suffixes that could save nothing. Unique alternate used 367
+typed keys, ten accepts and the same five Deletes, with no one-letter hints.
+The extra stale-key probes are assertions outside the totals. Ignoring hints
+preserved all three desk rows after every original key on all 80 letters.
+
+These counts assume perfect recognition and exclude attention and listening
+costs. A different policy needs fresh letters before any native port. Measure
+lookup and display separately, then compare timed entry with people in VICE
+before making speed claims.
+
 ## Why this machine
 
 Make a one-screen program you might actually load again just to hear what the station does tonight. Let SID and the character display do the work; one good line is worth more than a slow paragraph.
