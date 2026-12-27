@@ -207,3 +207,6 @@ fn compare_entry() {
         }
     }
 }
+
+#[path = "completion.rs"]
+mod completion;
