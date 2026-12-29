@@ -16,6 +16,8 @@ ca65 -o target/show.o asm/show.s
 ld65 -C asm/show.cfg -o target/show.prg -m target/show.map target/show.o
 ca65 -o target/dot.o asm/dot.s
 ld65 -C asm/dot.cfg -o target/dot.bin target/dot.o
+ca65 -o target/ternary.o asm/ternary.s
+ld65 -C asm/ternary.cfg -o target/ternary.bin target/ternary.o
 cargo fmt --check
 cargo clippy --all-targets --frozen -- -D warnings
 cargo test --frozen
@@ -54,7 +56,35 @@ The routine clobbers A, X, Y and flags, clears decimal mode and uses only the tw
 
 The Rust tests compare every one-byte pair (65,536 cases), all 256 count bytes, mixed rows and repeated extremes. The harness rejects reads past either row and writes outside the return address and eight output or scratch bytes. Changing one weight must disagree with the original reference. These are synthetic inputs. The separate raw bench image is never linked into the desk PRG.
 
-For this build, the NMOS CPU runner reports 319 to 520 cycles for one pair including JSR and RTS. A 192-pair zero row took 53,417 simulated cycles, and a row of -1 times -1 took 91,817. The runner counts CPU cycles without VIC-II bus contention or interrupts. They establish neither PAL timing nor an inference rate. Packed weights, scaling, a checkpoint token and a VICE replay are still open.
+For this build, the NMOS CPU runner reports 319 to 520 cycles for one pair including JSR and RTS. A 192-pair zero row took 53,417 simulated cycles, and a row of -1 times -1 took 91,817. The runner counts CPU cycles without VIC-II bus contention or interrupts. They establish neither PAL timing nor an inference rate. Scaling, a checkpoint token and a VICE replay are still open.
+
+### Compare a packed ternary lookup tile
+
+Run `cargo test --frozen --test ternary -- --nocapture` after building. The [packed ternary tile kernel](asm/ternary.s) stores four weights in `{-1, 0, +1}` per byte in base-3 (`0..=80` with `0 -> 0`, `1 -> +1`, `2 -> -1`, group-major order), expands an 81-entry signed 16-bit lookup table for each 4-activation group, and accumulates across up to 64 output rows and 48 groups (192 signed inputs). Every accumulator stays within signed 16-bit range (`192 * 128 = 24,576 <= 32,767`).
+
+| Address | Purpose |
+| --- | --- |
+| $00FB through $00FC | Two free user zero-page pointer bytes for group-major weight reads |
+| $2000 | 253 bytes of read-only 6510 code in one reserved page. Called with JSR. |
+| $2200 through $22BF | Up to 192 signed activation bytes (`4 * groups`) |
+| $2300 and $2301 | `rows` (`0..=64`) and `groups` (`0..=48`). Out-of-range counts clear outputs and return carry set. |
+| $2302 through $2308 | Seven bytes of scratch |
+| $2400 and $2500 | 81-byte low and 81-byte high pages for the current 4-activation group LUT |
+| $2600 and $2640 | Up to 64 signed 16-bit output sums (low and high bytes, valid calls return carry clear) |
+| $3000 through $3BFF | Up to 3,072 group-major packed weight bytes (`rows * groups`). Any byte above 80 clears outputs and returns carry set. |
+
+The routine clobbers A, X, Y and flags, clears decimal mode, uses four bytes on the stack (`$01FC` through `$01FF`), and reads or writes no other zero-page byte. The Rust tests check all 81 valid codes, all 175 invalid weight bytes (`81..=255`), dimension bounds, signed +/-24,576 accumulator extremes, a corrupted-weight negative control, and bit-exact agreement with `dot.bin` and the Rust integer reference on identical deterministic rows. Fixed resident working memory for code, LUT, accumulators, activations, control, scratch and free zero page is 746 bytes before weights, leaving the bulk of stock BASIC RAM (`$0801` through `$9FFF`) alongside `show.prg` (468 loaded bytes).
+
+| Tile (`rows x 192`) | Weight bytes (ternary vs int8) | `ternary.bin` cycles | `dot.bin` on same ternary rows | `dot.bin` on dense int8 rows |
+| --- | ---: | ---: | ---: | ---: |
+| `1 x 192` | 48 vs 192 | 157,545 (820.5/w) | 67,880 (0.43x) | 72,707 (0.46x) |
+| `4 x 192` | 192 vs 768 | 163,926 (213.4/w) | 271,522 (1.66x) | 290,975 (1.78x) |
+| `8 x 192` | 384 vs 1,536 | 172,438 (112.3/w) | 543,045 (3.15x) | 581,798 (3.37x) |
+| `16 x 192` | 768 vs 3,072 | 189,462 (61.7/w) | 1,086,090 (5.73x) | 1,163,449 (6.14x) |
+| `32 x 192` | 1,536 vs 6,144 | 223,506 (36.4/w) | 2,172,181 (9.72x) | 2,326,940 (10.41x) |
+| `64 x 192` | 3,072 vs 12,288 | 291,594 (23.7/w) | 4,344,362 (14.90x) | 4,653,624 (15.96x) |
+
+With `ca65/ld65` V2.19 and Rust 1.99.1, the 48-group LUT build takes roughly 155,466 simulated cycles and each additional output row adds roughly 2,127 cycles (11.1 cycles per weight including inline code validation). A single row loses to `dot.bin` because LUT setup dominates; the lookup tile overtakes `dot.bin` by four rows and reaches 14.90x (ternary) to 15.96x (dense int8) at `64 x 192` with 4x smaller weights. These counts come from the standalone NMOS CPU runner without VIC-II badlines, CIA/SID interrupts or disk loading, and do not establish PAL wall-clock timing or an inference rate. Measuring the tile alongside an active VIC-II/SID/keyboard scene in VICE remains open.
 
 ### Would one suggested ending help?
 
