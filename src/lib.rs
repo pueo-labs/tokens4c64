@@ -1,4 +1,6 @@
 //! Host reference for the authored letter desk.
+pub mod diorama;
+
 #[derive(Default)]
 pub struct Desk {
     draft: Vec<u8>,

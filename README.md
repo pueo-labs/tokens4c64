@@ -115,6 +115,10 @@ Run `cargo test --frozen --test lockhouse -- --nocapture` after building. The op
 
 The guarded CPU replay verifies zero zero-page access, aligning both East and West flood marks before the South gatehouse permits solving Gate 2, wrong-gate refusal, duplicate-clue suppression, leave/reopen state preservation (`Q`/`R`), neutral SID register writes across turns, Joystick Port 2 edge triggering, and a mutated-tile negative control. Normal-speed PAL VICE captures, SID audio continuity, NTSC checks, and physical hardware remain open for [issue 5](https://github.com/pueo-labs/tokens4c64/issues/5).
 
+### Host showcase (CRT diorama)
+
+The canonical unadorned PAL capture is [docs/showcase/native.svg](docs/showcase/native.svg) (384x272 full bordered PAL frame rendered from the `mos6502` replay of unchanged `target/show.prg` using an original 8x8 host font, with no Commodore Character ROM bytes). Three exploratory **host showcase** CRT diorama views ([Left](docs/showcase/left.svg) | [Fixed](docs/showcase/fixed.svg) | [Right](docs/showcase/right.svg)) shift a monitor surround and outer bezel glass at distinct depths while painting the exact uncropped 384x272 PAL frame last at fixed `(64, 48)`. Run `cargo test --frozen --test diorama -- --nocapture` to check pixel-by-pixel SVG readback, uncropped border preservation, `show.prg` SHA-256 binding, and five planted negative controls. See [docs/showcase.md](docs/showcase.md) and [issue 4](https://github.com/pueo-labs/tokens4c64/issues/4) (host showcase only; no VICE timing, NTSC support, or hardware pass claimed).
+
 ### Would one suggested ending help?
 
 The [entry experiment](tests/letters/typing.rs) follows the [SNES Quill comparison](https://github.com/pueo-labs/tokens4snes/blob/05fc717/tools/tokens4snes-cli/src/quill.rs) with a physical keyboard and a 32-column limit. Run `cargo test --frozen compare_entry -- --nocapture` after the build. F5 is simulated on the host only. The current desk keeps ordinary typing.
