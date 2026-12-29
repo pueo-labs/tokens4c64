@@ -16,6 +16,8 @@ ca65 -o target/show.o asm/show.s
 ld65 -C asm/show.cfg -o target/show.prg -m target/show.map target/show.o
 ca65 -o target/face.o asm/face.s
 ld65 -C asm/face.cfg -o target/face.prg -m target/face.map target/face.o
+ca65 -o target/lockhouse.o asm/lockhouse.s
+ld65 -C asm/lockhouse.cfg -o target/lockhouse.prg -m target/lockhouse.map target/lockhouse.o
 ca65 -o target/dot.o asm/dot.s
 ld65 -C asm/dot.cfg -o target/dot.bin target/dot.o
 ca65 -o target/ternary.o asm/ternary.s
@@ -100,6 +102,18 @@ Run `cargo test --frozen --test face -- --nocapture` after building. The separat
 | 8 swappable 2 KiB character banks | 16,384 B (data only) | unmeasured |
 
 The animated prototype uses zero zero-page bytes and leaves rows 6 through 22 untouched. The CPU replay checks edit, preview, cancel (`F3`), air (`F1`), 32-column saturation and all 80 original letters while advancing the radio face on every poll, plus a planted-fault check that mutates the lamp color table. These are standalone CPU-runner counts; VIC-II badline contention, SID audio, raster IRQ pacing and normal-speed PAL VICE captures remain open for [issue 6](https://github.com/pueo-labs/tokens4c64/issues/6).
+
+### Character-tile lockhouse mystery (Low Water C64)
+
+Run `cargo test --frozen --test lockhouse -- --nocapture` after building. The optional prototype [asm/lockhouse.s](asm/lockhouse.s) keeps the Late Line letter desk untouched while testing four baked cardinal views (`NORTH`, `EAST`, `SOUTH`, `WEST`) of an old lockhouse using a shared 16-tile custom VIC-II character dictionary at `$2200` (`$D018 = $18`), 16x8 viewport screen-code/color blits, a neutral 3-note SID voice-1 turn motif (signaling every turn, never the answer), keyboard (`A`/`D`, `SPACE`, `1`-`3`, `Q`/`R`) and Joystick Port 2 (`$DC00`, edge-triggered) input, and game-owned clue/gate/reopen state.
+
+| Approach (4 cardinal views) | Data / PRG bytes | Worst turn update (6502 CPU cycles) |
+| --- | ---: | ---: |
+| `lockhouse.prg` (code + HUD + 128 B tile dict + 512 B 4 views) | 2,511 B total | 8,767 cycles (idle poll: 55 cycles) |
+| 4 full 40x25 screen + color copies | 8,000 B (data only) | unmeasured |
+| 4 full hires bitmap + screen views | 36,000 B (data only) | unmeasured |
+
+The guarded CPU replay verifies zero zero-page access, aligning both East and West flood marks before the South gatehouse permits solving Gate 2, wrong-gate refusal, duplicate-clue suppression, leave/reopen state preservation (`Q`/`R`), neutral SID register writes across turns, Joystick Port 2 edge triggering, and a mutated-tile negative control. Normal-speed PAL VICE captures, SID audio continuity, NTSC checks, and physical hardware remain open for [issue 5](https://github.com/pueo-labs/tokens4c64/issues/5).
 
 ### Would one suggested ending help?
 

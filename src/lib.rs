@@ -185,3 +185,211 @@ impl RadioFace {
         [(top_s, top_c), (bot_s, bot_c)]
     }
 }
+
+pub const LOCKHOUSE_VIEWS: usize = 4;
+pub const LOCKHOUSE_VIEW_TILES: usize = 16 * 8;
+pub const LOCKHOUSE_TILE_DICT_BYTES: usize = 16 * 8;
+pub const LOCKHOUSE_BAKED_VIEWS_BYTES: usize = LOCKHOUSE_VIEWS * LOCKHOUSE_VIEW_TILES;
+pub const LOCKHOUSE_FOUR_HIRES_BYTES: usize = LOCKHOUSE_VIEWS * 9000;
+pub const LOCKHOUSE_FOUR_FULL_SCREENS_BYTES: usize = LOCKHOUSE_VIEWS * 2000;
+
+pub const LOCKHOUSE_TILE_COLOR: [u8; 16] = [0, 11, 12, 9, 6, 14, 7, 3, 12, 5, 1, 8, 7, 15, 12, 1];
+pub const LOCKHOUSE_MOTIF_LO: [u8; 3] = [0x25, 0xc5, 0x9b];
+pub const LOCKHOUSE_MOTIF_HI: [u8; 3] = [0x11, 0x13, 0x0c];
+
+/// Four baked 16x8 character-tile views matching `asm/lockhouse.s`.
+pub const LOCKHOUSE_VIEW_MAPS: [[u8; LOCKHOUSE_VIEW_TILES]; LOCKHOUSE_VIEWS] = [
+    [
+        64, 64, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 64, 64, 64, 65, 65, 65, 65, 65, 65,
+        76, 65, 65, 65, 65, 65, 65, 65, 64, 64, 65, 65, 67, 67, 65, 65, 65, 65, 65, 65, 67, 67, 65,
+        65, 64, 64, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 64, 64, 69, 69, 69, 69,
+        69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 64, 75, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77,
+        77, 77, 77, 75, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
+        68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
+    ],
+    [
+        64, 64, 64, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 64, 64, 64, 64, 64, 65, 65, 65, 65, 74,
+        65, 65, 65, 65, 65, 65, 65, 64, 64, 64, 64, 65, 65, 70, 70, 74, 70, 70, 65, 65, 65, 65, 65,
+        64, 64, 64, 64, 65, 65, 65, 65, 74, 65, 65, 65, 78, 72, 78, 65, 64, 64, 64, 69, 69, 69, 69,
+        69, 74, 69, 69, 69, 78, 72, 78, 69, 69, 64, 75, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77,
+        77, 77, 77, 75, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
+        68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
+    ],
+    [
+        64, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 64, 64, 65, 78, 78, 78, 65, 78,
+        78, 78, 65, 78, 78, 78, 65, 65, 64, 64, 65, 78, 72, 78, 65, 78, 73, 78, 65, 78, 72, 78, 65,
+        65, 64, 64, 65, 78, 72, 78, 65, 78, 73, 78, 65, 78, 72, 78, 65, 65, 64, 64, 69, 78, 72, 78,
+        69, 78, 79, 78, 69, 78, 72, 78, 69, 69, 64, 75, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77,
+        77, 77, 77, 75, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
+        68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
+    ],
+    [
+        64, 64, 64, 66, 66, 66, 66, 66, 66, 66, 66, 66, 66, 64, 64, 64, 64, 64, 65, 65, 65, 65, 65,
+        65, 76, 65, 65, 65, 65, 65, 64, 64, 64, 64, 65, 65, 65, 67, 67, 67, 67, 67, 67, 65, 65, 65,
+        64, 64, 64, 64, 65, 65, 65, 65, 71, 71, 79, 71, 71, 65, 65, 65, 64, 64, 64, 69, 69, 69, 69,
+        69, 69, 69, 79, 69, 69, 69, 69, 69, 69, 64, 75, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77,
+        77, 77, 77, 75, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
+        68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
+    ],
+];
+
+const VIEW_LABELS: [&str; 4] = [
+    "VIEW 0: NORTH WALL",
+    "VIEW 1: EAST SLUICE",
+    "VIEW 2: SOUTH GATES (1 2 3)",
+    "VIEW 3: WEST CHANNEL",
+];
+
+const MARKS_LABELS: [&str; 4] = [
+    "MARKS: NONE",
+    "MARKS: EAST (SILL 3)",
+    "MARKS: WEST (GATE 2)",
+    "MARKS: EAST+WEST ALIGNED",
+];
+
+const STATUS_LABELS: [&str; 11] = [
+    "TURN A/D OR JOY, SPACE TO CHECK",
+    "LOGGED EAST FLOOD MARK (SILL 3)",
+    "LOGGED WEST CHALK MARK (GATE 2)",
+    "EAST MARK ALREADY LOGGED",
+    "WEST MARK ALREADY LOGGED",
+    "NO FLOOD MARK ON NORTH WALL",
+    "NEED BOTH MARKS BEFORE ACTING",
+    "WRONG GATE - CHECK ALIGNED MARK",
+    "SOLVED: GATE 2 WAS OPENED",
+    "LEFT LOCKHOUSE - PRESS R REOPEN",
+    "REOPENED - SAVED MARKS INTACT",
+];
+
+/// Host reference for the character-tile lockhouse mystery (`asm/lockhouse.s`).
+#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Lockhouse {
+    pub view: u8,
+    pub clues: u8,
+    pub solved: bool,
+    pub left_scene: bool,
+    pub status_id: u8,
+    pub motif_step: usize,
+    pub last_sid_freq: Option<(u8, u8)>,
+}
+
+impl Lockhouse {
+    pub fn key(&mut self, key: u8) {
+        if key == b'R' {
+            if self.left_scene {
+                self.left_scene = false;
+                self.status_id = 10;
+            }
+            return;
+        }
+        if self.left_scene {
+            return;
+        }
+        match key {
+            b'Q' => {
+                self.left_scene = true;
+                self.status_id = 9;
+            }
+            b'A' => self.turn_left(),
+            b'D' => self.turn_right(),
+            b' ' | 13 => self.inspect(),
+            b'1' | b'3' if self.view == 2 => {
+                self.status_id = if self.clues == 3 { 7 } else { 6 };
+            }
+            b'2' if self.view == 2 => {
+                if self.clues == 3 {
+                    self.solved = true;
+                    self.status_id = 8;
+                } else {
+                    self.status_id = 6;
+                }
+            }
+            _ => {}
+        }
+    }
+
+    pub fn turn_left(&mut self) {
+        if self.left_scene {
+            return;
+        }
+        self.view = self.view.wrapping_sub(1) & 3;
+        self.status_id = 0;
+        self.play_motif();
+    }
+
+    pub fn turn_right(&mut self) {
+        if self.left_scene {
+            return;
+        }
+        self.view = self.view.wrapping_add(1) & 3;
+        self.status_id = 0;
+        self.play_motif();
+    }
+
+    pub fn inspect(&mut self) {
+        if self.left_scene {
+            return;
+        }
+        match self.view {
+            1 => {
+                if (self.clues & 1) == 0 {
+                    self.clues |= 1;
+                    self.status_id = 1;
+                } else {
+                    self.status_id = 3;
+                }
+            }
+            3 => {
+                if (self.clues & 2) == 0 {
+                    self.clues |= 2;
+                    self.status_id = 2;
+                } else {
+                    self.status_id = 4;
+                }
+            }
+            2 => {
+                if self.clues == 3 {
+                    self.solved = true;
+                    self.status_id = 8;
+                } else {
+                    self.status_id = 6;
+                }
+            }
+            _ => {
+                self.status_id = 5;
+            }
+        }
+    }
+
+    fn play_motif(&mut self) {
+        self.last_sid_freq = Some((
+            LOCKHOUSE_MOTIF_LO[self.motif_step],
+            LOCKHOUSE_MOTIF_HI[self.motif_step],
+        ));
+        self.motif_step = (self.motif_step + 1) % 3;
+    }
+
+    pub fn tiles(&self) -> &[u8; LOCKHOUSE_VIEW_TILES] {
+        &LOCKHOUSE_VIEW_MAPS[usize::from(self.view)]
+    }
+
+    pub fn banner_screen_codes(&self) -> [u8; 32] {
+        to_screen_32(VIEW_LABELS[usize::from(self.view)])
+    }
+
+    pub fn marks_screen_codes(&self) -> [u8; 32] {
+        to_screen_32(MARKS_LABELS[usize::from(self.clues)])
+    }
+
+    pub fn status_screen_codes(&self) -> [u8; 32] {
+        to_screen_32(STATUS_LABELS[usize::from(self.status_id)])
+    }
+}
+
+fn to_screen_32(text: &str) -> [u8; 32] {
+    let mut out = [32u8; 32];
+    for (slot, b) in out.iter_mut().zip(text.bytes()) {
+        *slot = b & 0x3f;
+    }
+    out
+}

@@ -22,11 +22,13 @@ jobs:
           ld65 -C asm/show.cfg -o target/show.prg -m target/show.map target/show.o
           ca65 -o target/face.o asm/face.s
           ld65 -C asm/face.cfg -o target/face.prg -m target/face.map target/face.o
+          ca65 -o target/lockhouse.o asm/lockhouse.s
+          ld65 -C asm/lockhouse.cfg -o target/lockhouse.prg -m target/lockhouse.map target/lockhouse.o
           ca65 -o target/dot.o asm/dot.s
           ld65 -C asm/dot.cfg -o target/dot.bin target/dot.o
           ca65 -o target/ternary.o asm/ternary.s
           ld65 -C asm/ternary.cfg -o target/ternary.bin target/ternary.o
-          sha256sum target/show.prg target/face.prg target/dot.bin target/ternary.bin
+          sha256sum target/show.prg target/face.prg target/lockhouse.prg target/dot.bin target/ternary.bin
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --frozen -- -D warnings
       - run: cargo test --frozen
