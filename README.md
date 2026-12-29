@@ -14,6 +14,8 @@ cargo fetch --locked
 mkdir -p target
 ca65 -o target/show.o asm/show.s
 ld65 -C asm/show.cfg -o target/show.prg -m target/show.map target/show.o
+ca65 -o target/face.o asm/face.s
+ld65 -C asm/face.cfg -o target/face.prg -m target/face.map target/face.o
 ca65 -o target/dot.o asm/dot.s
 ld65 -C asm/dot.cfg -o target/dot.bin target/dot.o
 ca65 -o target/ternary.o asm/ternary.s
@@ -85,6 +87,19 @@ The routine clobbers A, X, Y and flags, clears decimal mode, uses four bytes on 
 | `64 x 192` | 3,072 vs 12,288 | 291,594 (23.7/w) | 4,344,362 (14.90x) | 4,653,624 (15.96x) |
 
 With `ca65/ld65` V2.19 and Rust 1.99.1, the 48-group LUT build takes roughly 155,466 simulated cycles and each additional output row adds roughly 2,127 cycles (11.1 cycles per weight including inline code validation). A single row loses to `dot.bin` because LUT setup dominates; the lookup tile overtakes `dot.bin` by four rows and reaches 14.90x (ternary) to 15.96x (dense int8) at `64 x 192` with 4x smaller weights. These counts come from the standalone NMOS CPU runner without VIC-II badlines, CIA/SID interrupts or disk loading, and do not establish PAL wall-clock timing or an inference rate. Measuring the tile alongside an active VIC-II/SID/keyboard scene in VICE remains open.
+
+### Compact animated VIC-II radio face
+
+Run `cargo test --frozen --test face -- --nocapture` after building. The separate prototype [asm/face.s](asm/face.s) keeps [asm/show.s](asm/show.s) unchanged while adding an 8-frame changing-region radio face above the editor rows (rows 2, 4 and 5 only: a pulsing tuning lamp in color RAM, a moving 8-column dial needle and an 8x2 diagonal rain window).
+
+| Approach (8 frames) | Extra bytes over `show.prg` (470 B) | Idle poll cost (6502 CPU cycles) |
+| --- | ---: | ---: |
+| Static `show.prg` baseline | 0 B | 17 cycles |
+| Changing-region `face.prg` (32 B tables + code) | +182 B (652 B total) | 165 cycles (+148 cycles/tick, constant) |
+| 8 prepacked full screen + color copies | 16,000 B (data only) | unmeasured |
+| 8 swappable 2 KiB character banks | 16,384 B (data only) | unmeasured |
+
+The animated prototype uses zero zero-page bytes and leaves rows 6 through 22 untouched. The CPU replay checks edit, preview, cancel (`F3`), air (`F1`), 32-column saturation and all 80 original letters while advancing the radio face on every poll, plus a planted-fault check that mutates the lamp color table. These are standalone CPU-runner counts; VIC-II badline contention, SID audio, raster IRQ pacing and normal-speed PAL VICE captures remain open for [issue 6](https://github.com/pueo-labs/tokens4c64/issues/6).
 
 ### Would one suggested ending help?
 
