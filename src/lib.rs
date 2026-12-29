@@ -134,3 +134,54 @@ pub fn ternary_tile(activations: &[i8], packed_weights: &[u8], rows: usize) -> O
     }
     out.into_iter().map(|v| i16::try_from(v).ok()).collect()
 }
+
+pub const FACE_FRAMES: usize = 8;
+pub const FACE_TABLE_BYTES: usize = 32;
+pub const FACE_FULL_SCREEN_BYTES: usize = 2000;
+pub const FACE_CHARSET_BANK_BYTES: usize = 2048;
+
+const LAMP_COLORS: [u8; FACE_FRAMES] = [8, 7, 1, 7, 8, 10, 8, 7];
+const DIAL_POS: [usize; FACE_FRAMES] = [0, 1, 2, 3, 4, 3, 2, 1];
+const RAIN1_POS: [usize; FACE_FRAMES] = [7, 6, 5, 4, 3, 2, 1, 0];
+const RAIN2_POS: [usize; FACE_FRAMES] = [6, 5, 4, 3, 2, 1, 0, 7];
+
+pub type FaceStrip = ([u8; 8], [u8; 8]);
+
+/// Host reference for the compact 8-frame VIC-II radio face (`asm/face.s`).
+#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RadioFace {
+    frame: usize,
+}
+
+impl RadioFace {
+    pub fn step(&mut self) {
+        self.frame = (self.frame + 1) & 7;
+    }
+
+    pub fn lamp_color(&self) -> u8 {
+        LAMP_COLORS[self.frame]
+    }
+
+    pub fn dial(&self) -> FaceStrip {
+        let mut screen = [45u8; 8];
+        let mut color = [11u8; 8];
+        let pos = DIAL_POS[self.frame];
+        screen[pos] = 42;
+        color[pos] = 7;
+        (screen, color)
+    }
+
+    pub fn rain(&self) -> [FaceStrip; 2] {
+        let mut top_s = [32u8; 8];
+        let mut top_c = [6u8; 8];
+        let mut bot_s = [32u8; 8];
+        let mut bot_c = [6u8; 8];
+        let p1 = RAIN1_POS[self.frame];
+        let p2 = RAIN2_POS[self.frame];
+        top_s[p1] = 47;
+        top_c[p1] = 14;
+        bot_s[p2] = 47;
+        bot_c[p2] = 14;
+        [(top_s, top_c), (bot_s, bot_c)]
+    }
+}
