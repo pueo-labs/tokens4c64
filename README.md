@@ -20,6 +20,8 @@ ca65 -o target/lockhouse.o asm/lockhouse.s
 ld65 -C asm/lockhouse.cfg -o target/lockhouse.prg -m target/lockhouse.map target/lockhouse.o
 ca65 -o target/lowwater.o asm/lowwater.s
 ld65 -C asm/lowwater.cfg -o target/lowwater.prg -m target/lowwater.map target/lowwater.o
+ca65 -o target/nightshift.o asm/nightshift.s
+ld65 -C asm/nightshift.cfg -o target/nightshift.prg -m target/nightshift.map target/nightshift.o
 ca65 -o target/dot.o asm/dot.s
 ld65 -C asm/dot.cfg -o target/dot.bin target/dot.o
 ca65 -o target/ternary.o asm/ternary.s
@@ -122,6 +124,12 @@ The guarded CPU replay verifies zero zero-page access, aligning both East and We
 Run `cargo test --frozen --test lowwater -- --nocapture` after building. The companion PRG [asm/lowwater.s](asm/lowwater.s) (`4,454 B` total, `4,452 B` loaded at `$0801..$1964`, `0` zero-page bytes, `6 B` peak stack) implements Low Water Chapter 1 natively for a stock 64 KiB PAL C64: a joystick-first (`$DC00`) and keyboard-shortcut readable 32x4 VIC-II village map (`$D018 = $14`), compact 3-verb selection box (`Brace`, `Relay`, `Anchor`), four canonical histories (`H0..H3`) with pairwise-distinct VIC-II return palettes and 3-voice PAL SID return themes (`$D400..$D418`), `LW01` save/reopen checkpoints, an 8-byte `LW_CARD_V1` state card, 8/8 distinct authored recombination lines, and an optional bounded 3-step native 6510 integer look-back kernel (`<= 10,127` CPU cycles per yield step, idle poll `55` cycles).
 
 The guarded `mos6502` replay verifies bit-for-bit model-off == model-on invariance across all four histories (`H0..H3`), stock 64 KiB PAL BASIC RAM headroom (`31,899 B` model-off, `28,081 B` with optional ML workspace, vs `OVERSIZED_BITMAP_VIEWS` failing closed over `38,911 B`), five fail-closed look-back fixtures, and five planted 6510 bytecode negative controls. See [docs/lowwater.md](docs/lowwater.md) and [issue 3](https://github.com/pueo-labs/tokens4c64/issues/3) (CPU replay + static RAM tier only; VICE `x64sc` display/SID audio capture, NTSC timing, blind playtesting, and physical hardware remain open).
+
+### Night Shift SID: three-voice autonomous acid-house instrument
+
+Run `cargo test --frozen --test nightshift -- --nocapture` after building. The companion PRG [asm/nightshift.s](asm/nightshift.s) (`5,622 B` total, `5,620 B` loaded at `$0801..$1DF4`, `0` zero-page bytes, `8 B` peak stack) implements a warm-phosphor 3-voice SID (`$D400..$D418`) acid/electro instrument for a stock 64 KiB PAL C64: three playable lanes (bass, lead/stab, noise/triangle percussion) with immediate per-voice/master mutes and Joystick Port 2 (`$DC00`), four motif families (`M0..M1` dev, `M2..M3` held-out), contrasting `SLOW TENSION` vs `DROP REBUILD` briefs that change structural section shape (not only cutoff), separate `MOS 6581` vs `MOS 8580` filter calibration curves, and a non-blocking 8-slice native 6510 integer MAC producer (`<= 9,442` CPU cycles worst tick, `< 50.8%` of one usable PAL frame; idle poll `55` cycles) with atomic bar-boundary commits, `Stop`/stale-session guards, `Late` deadline rejection, `Bass Lock`, `Undo`, and `Keep`.
+
+The guarded `mos6502` replay verifies bit-for-bit Rust-vs-6510 SID register trace SHA-256 parity across all 24 full 16-bar hands-off takes (`AUTHORED`, `RULES`, and `NATIVE` across `M0..M3` x both briefs), strict gate-off-before-gate-on ordering with zero stuck notes, stock 64 KiB BASIC RAM headroom (`30,731 B` authored, `26,913 B` with ML tile workspace, vs `OVERSIZED_DIGI_SAMPLE_BANK` failing closed over `38,911 B`), and six planted 6510 bytecode negative controls. See [docs/nightshift.md](docs/nightshift.md) and [issue 2](https://github.com/pueo-labs/tokens4c64/issues/2) (CPU replay + static RAM tier only; VICE `x64sc` display/analog 6581 vs 8580 audio capture, NTSC timing, blind listening tests, neural checkpoints, and physical hardware remain open).
 
 ### Host showcase (CRT diorama)
 
