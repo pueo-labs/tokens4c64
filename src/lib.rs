@@ -1,5 +1,6 @@
 //! Host reference for the authored letter desk.
 pub mod diorama;
+pub mod lowwater;
 
 #[derive(Default)]
 pub struct Desk {

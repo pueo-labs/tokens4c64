@@ -18,6 +18,8 @@ ca65 -o target/face.o asm/face.s
 ld65 -C asm/face.cfg -o target/face.prg -m target/face.map target/face.o
 ca65 -o target/lockhouse.o asm/lockhouse.s
 ld65 -C asm/lockhouse.cfg -o target/lockhouse.prg -m target/lockhouse.map target/lockhouse.o
+ca65 -o target/lowwater.o asm/lowwater.s
+ld65 -C asm/lowwater.cfg -o target/lowwater.prg -m target/lowwater.map target/lowwater.o
 ca65 -o target/dot.o asm/dot.s
 ld65 -C asm/dot.cfg -o target/dot.bin target/dot.o
 ca65 -o target/ternary.o asm/ternary.s
@@ -114,6 +116,12 @@ Run `cargo test --frozen --test lockhouse -- --nocapture` after building. The op
 | 4 full hires bitmap + screen views | 36,000 B (data only) | unmeasured |
 
 The guarded CPU replay verifies zero zero-page access, aligning both East and West flood marks before the South gatehouse permits solving Gate 2, wrong-gate refusal, duplicate-clue suppression, leave/reopen state preservation (`Q`/`R`), neutral SID register writes across turns, Joystick Port 2 edge triggering, and a mutated-tile negative control. Normal-speed PAL VICE captures, SID audio continuity, NTSC checks, and physical hardware remain open for [issue 5](https://github.com/pueo-labs/tokens4c64/issues/5).
+
+### Low Water C64: Chapter 1 village RPG and SID return theme
+
+Run `cargo test --frozen --test lowwater -- --nocapture` after building. The companion PRG [asm/lowwater.s](asm/lowwater.s) (`4,454 B` total, `4,452 B` loaded at `$0801..$1964`, `0` zero-page bytes, `6 B` peak stack) implements Low Water Chapter 1 natively for a stock 64 KiB PAL C64: a joystick-first (`$DC00`) and keyboard-shortcut readable 32x4 VIC-II village map (`$D018 = $14`), compact 3-verb selection box (`Brace`, `Relay`, `Anchor`), four canonical histories (`H0..H3`) with pairwise-distinct VIC-II return palettes and 3-voice PAL SID return themes (`$D400..$D418`), `LW01` save/reopen checkpoints, an 8-byte `LW_CARD_V1` state card, 8/8 distinct authored recombination lines, and an optional bounded 3-step native 6510 integer look-back kernel (`<= 10,127` CPU cycles per yield step, idle poll `55` cycles).
+
+The guarded `mos6502` replay verifies bit-for-bit model-off == model-on invariance across all four histories (`H0..H3`), stock 64 KiB PAL BASIC RAM headroom (`31,899 B` model-off, `28,081 B` with optional ML workspace, vs `OVERSIZED_BITMAP_VIEWS` failing closed over `38,911 B`), five fail-closed look-back fixtures, and five planted 6510 bytecode negative controls. See [docs/lowwater.md](docs/lowwater.md) and [issue 3](https://github.com/pueo-labs/tokens4c64/issues/3) (CPU replay + static RAM tier only; VICE `x64sc` display/SID audio capture, NTSC timing, blind playtesting, and physical hardware remain open).
 
 ### Host showcase (CRT diorama)
 
