@@ -2,7 +2,11 @@
 
 6510 assembly language model and agent experiments for Commodore 64, with a Rust host toolkit.
 
-**Status: native keyboard prototype and signed arithmetic bench.** The letter desk runs in a CPU replay. No model, SID, VICE timing or hardware pass is claimed. This is independent homebrew, not affiliated with or endorsed by the hardware makers. Platform names describe compatibility.
+**Status: native prototypes and integer kernel benches, checked in a CPU replay.** No model, SID, VICE timing or hardware pass is claimed. This is independent homebrew, not affiliated with or endorsed by the hardware makers. Platform names describe compatibility.
+
+Plan and evidence gates: [ROADMAP.md](ROADMAP.md). Background: [hardware budget](docs/hardware-budget.md), [model plan](docs/model-plan.md), [prior art](docs/prior-art.md).
+
+The prototypes below have known gaps on a real display: the lockhouse text has no character shapes, and the radio face and Night Shift have no frame clock. See [where the project stands](ROADMAP.md#where-the-project-stands).
 
 ## Try the Late Line letter desk
 
@@ -127,7 +131,7 @@ The guarded `mos6502` replay verifies bit-for-bit model-off == model-on invarian
 
 ### Night Shift SID: three-voice autonomous acid-house instrument
 
-Run `cargo test --frozen --test nightshift -- --nocapture` after building. The companion PRG [asm/nightshift.s](asm/nightshift.s) (`5,622 B` total, `5,620 B` loaded at `$0801..$1DF4`, `0` zero-page bytes, `8 B` peak stack) implements a warm-phosphor 3-voice SID (`$D400..$D418`) acid/electro instrument for a stock 64 KiB PAL C64: three playable lanes (bass, lead/stab, noise/triangle percussion) with immediate per-voice/master mutes and Joystick Port 2 (`$DC00`), four motif families (`M0..M1` dev, `M2..M3` held-out), contrasting `SLOW TENSION` vs `DROP REBUILD` briefs that change structural section shape (not only cutoff), separate `MOS 6581` vs `MOS 8580` filter calibration curves, and a non-blocking 8-slice native 6510 integer MAC producer (`<= 9,442` CPU cycles worst tick, `< 50.8%` of one usable PAL frame; idle poll `55` cycles) with atomic bar-boundary commits, `Stop`/stale-session guards, `Late` deadline rejection, `Bass Lock`, `Undo`, and `Keep`.
+Run `cargo test --frozen --test nightshift -- --nocapture` after building. The companion PRG [asm/nightshift.s](asm/nightshift.s) (`5,622 B` total, `5,620 B` loaded at `$0801..$1DF4`, `0` zero-page bytes, `8 B` peak stack) implements a warm-phosphor 3-voice SID (`$D400..$D418`) acid/electro instrument for a stock 64 KiB PAL C64: three playable lanes (bass, lead/stab, noise/triangle percussion) with immediate per-voice/master mutes and Joystick Port 2 (`$DC00`), four motif families (`M0..M1` dev, `M2..M3` held-out), contrasting `SLOW TENSION` vs `DROP REBUILD` briefs that change structural section shape (not only cutoff), separate `MOS 6581` vs `MOS 8580` filter calibration curves, and a non-blocking 8-slice native 6510 integer MAC producer (`<= 9,442` CPU cycles worst tick, `< 50.9%` of one usable PAL frame; idle poll `55` cycles) with atomic bar-boundary commits, `Stop`/stale-session guards, `Late` deadline rejection, `Bass Lock`, `Undo`, and `Keep`.
 
 The guarded `mos6502` replay verifies bit-for-bit Rust-vs-6510 SID register trace SHA-256 parity across all 24 full 16-bar hands-off takes (`AUTHORED`, `RULES`, and `NATIVE` across `M0..M3` x both briefs), strict gate-off-before-gate-on ordering with zero stuck notes, stock 64 KiB BASIC RAM headroom (`30,731 B` authored, `26,913 B` with ML tile workspace, vs `OVERSIZED_DIGI_SAMPLE_BANK` failing closed over `38,911 B`), and six planted 6510 bytecode negative controls. See [docs/nightshift.md](docs/nightshift.md) and [issue 2](https://github.com/pueo-labs/tokens4c64/issues/2) (CPU replay + static RAM tier only; VICE `x64sc` display/analog 6581 vs 8580 audio capture, NTSC timing, blind listening tests, neural checkpoints, and physical hardware remain open).
 
