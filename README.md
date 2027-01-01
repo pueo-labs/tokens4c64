@@ -1,10 +1,18 @@
 # Tokens4C64
 
-6510 assembly language model and agent experiments for Commodore 64, with a Rust host toolkit.
+**New work for the Commodore 64, made with everything we know now.**
 
-**Status: native prototypes and integer kernel benches, checked in a CPU replay.** No model, SID, VICE timing or hardware pass is claimed. This is independent homebrew, not affiliated with or endorsed by the hardware makers. Platform names describe compatibility.
+A blinking cursor, sixteen strange colours and a sound chip with a voice of its own. People have been finding new things inside this computer for more than forty years, and they are not finished. Neither are we.
 
-Plan and evidence gates: [ROADMAP.md](ROADMAP.md). Background: [hardware budget](docs/hardware-budget.md), [model plan](docs/model-plan.md), [prior art](docs/prior-art.md).
+Modern tools can show every raster line, search for the best tile set overnight and replay a whole evening key by key. That leaves more of the machine for the part we love. We are building a station that reads your letter, characters who remember it, and music worth leaving on after you stop playing, all on the 6510 itself, from a disk.
+
+We want you to say "wow, I had no idea it could do that", and then to leave it running because you love it.
+
+Tokens4C64 is apps, games, music and the tools to make your own, for a stock PAL machine.
+
+**Where it is today.** Early, and honest about it. Native prototypes and integer kernel benches run in a CPU replay. No model, SID, VICE timing or hardware pass is claimed yet. Plan and evidence gates: [ROADMAP.md](ROADMAP.md). Background: [design guide](docs/design-guide.md), [hardware budget](docs/hardware-budget.md), [model plan](docs/model-plan.md), [prior art](docs/prior-art.md).
+
+This is independent homebrew, not affiliated with or endorsed by the hardware makers. Platform names describe compatibility.
 
 The prototypes below have known gaps on a real display: the lockhouse text has no character shapes, and the radio face and Night Shift have no frame clock. See [where the project stands](ROADMAP.md#where-the-project-stands).
 
