@@ -233,3 +233,15 @@ Rust makes and inspects PRG/disk payloads, packs model data, and replays keyboar
 4. Document a fresh checkout, first playable replay, and one modification from the starter. Publish a short capture, honest limits, and how to reproduce it. Real hardware and public ROM distribution are separate gates.
 
 References: [Commodore 64 Programmer’s Reference Guide](https://www.commodore.ca/manuals/c64_programmers_reference/c64-programmers_reference_guide-05-basic_to_machine_language.pdf) and [VICE](https://vice-emu.sourceforge.io/).
+
+## License and material scope
+
+Copyright (c) 2027 Nick Seal (Pueo Labs project).
+
+From this revision, the original assembly, Rust implementation, build/test source, and original written documentation owned by Nick Seal are available under the [Apache License 2.0](LICENSE). This grants no new rights in third-party material and does not withdraw any prior grant or change previous releases.
+
+Generated or imported assets, model weights and checkpoints, tokenizers, fixture data, fonts, graphics and music (including material embedded in source) are outside this new grant unless their rights are separately established. Existing upstream rights, license terms, and attribution continue to apply. Cargo license metadata identifies the original package code; publication, asset redistribution and binary release remain separate review gates.
+
+The generated SVG views in `docs/showcase/`, test text corpora in `tests/letters/*.txt`, and host font, art and sound data are not newly licensed as assets by this change. cc65, VICE, the `mos6502` test dependency and Commodore system and character ROMs remain separate.
+
+Commodore 64 and related platform names describe compatibility only. The linked NES and SNES reference implementations retain their own terms and attribution. No endorsement or trademark permission is implied.
